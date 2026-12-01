@@ -116,6 +116,60 @@ Point Mininet at it:
 sudo mn --topo tree,3 --controller=remote,ip=127.0.0.1,port=6653 --switch ovs,protocols=OpenFlow13
 ```
 
+## Managing eBPF programs with bpfman 
+
+### 1. Compile the eBPF Program (or build with make) 
+
+```bash
+clang -O2 -g -target bpf -c filter.c -o filter.o
+```
+
+### 2. Load the eBPF Program and start the userspace app 
+
+Ensure Mininet is running so the `s1-eth1` interface exists, then attach the XDP program:
+
+```bash
+sudo bpfman load file \
+    --path ./filter.o \
+    --name xdp_macfilter \
+    xdp --iface s1-eth1 --priority 50
+```
+
+Start the userspace app (if applicable): 
+
+```
+sudo python3 server_modern.py      # http://127.0.0.1:8000
+```
+
+### 3. Verify Loaded Programs
+
+List active eBPF programs and note the assigned `<id>`:
+
+```bash
+sudo bpfman list
+```
+
+### 4. Inspect eBPF Map Content
+
+Dump the contents of a specific eBPF map by replacing `mac_stats` with your map's name:
+
+```bash
+sudo bpftool map dump name mac_stats
+```
+
+### 5. Unload the eBPF Program
+
+Remove the program when finished using its `<id>` from `bpfman list`:
+
+```bash
+sudo bpfman unload <id>
+```
+
+## eBPF filter userspace dashboard GUI 
+![Devices tab](ebpf/filter/img/devices.png)
+![Graphs tab](ebpf/filter/img/graphs.png)
+
+
 ## ⚠️ Port collisions between Floodlight and Ryu
 
 Both setups claim host port **8080** (web UI / GUI) and overlapping OpenFlow ports. **Only run one controller at a time.** If starting one fails with a "port already in use" or "address already allocated" error, stop the other first (`Ctrl+C` if it's running attached, or `./floodlight-start.sh --stop` if it was started with `--detach`).
