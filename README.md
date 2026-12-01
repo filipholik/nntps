@@ -14,6 +14,7 @@ nntps/
 │   └── config-notes.txt       # rough description of VM changes made 
 │   ├── init-vm-phase1.sh      # one-time VM setup (packages, Docker, SELinux, etc.)
 │   └── init-vm-phase2.sh      # post-reboot setup (OVS, sanity checks, chmod)
+├── doc/                       # just the architecture figure 
 ├── docker/
 │   ├── floodlight/            # Floodlight controller (default GUI)
 │   │   ├── Dockerfile
@@ -24,6 +25,10 @@ nntps/
 │   └── ryu/
 │       ├── Dockerfile
 │       └── compose.yml
+├── ebpf/                      # eBPF XDP examples with its own readme files
+│   ├── counter/               # Counts packets and bytes received on an interface and shows as webserver app
+│   ├── drop/                  # Simple XDP drop program 
+│   ├── filter/                # Traffic filtering via a webserver dashboard 
 ├── mininet/                   # Custom topology scripts and Mininet examples from the official repo       
 ├── ryu/                       # Ryu 4.34 source, editable directly         
 ├── floodlight-start.sh
@@ -63,7 +68,7 @@ If the sanity check reports anything missing, don't proceed until it's fixed —
 ## Running Floodlight
 
 ```bash
-./start-floodlight.sh
+./floodlight-start.sh
 ```
 
 Builds the image (first run only takes a while — subsequent runs use Docker's cache) and starts the controller **attached**: logs stream to your terminal, `Ctrl+C` stops it cleanly.
@@ -81,10 +86,10 @@ sudo mn --controller=remote,ip=127.0.0.1,port=6653 --switch ovsk,protocols=OpenF
 
 Other options:
 ```bash
-./start-floodlight.sh --rebuild   # force a clean rebuild (no cache)
-./start-floodlight.sh --detach    # run in the background instead of attached
-./start-floodlight.sh --stop      # stop a --detach'd container
-./start-floodlight.sh --logs      # follow logs of a --detach'd container
+./floodlight-start.sh --rebuild   # force a clean rebuild (no cache)
+./floodlight-start.sh --detach    # run in the background instead of attached
+./floodlight-start.sh --stop      # stop a --detach'd container
+./floodlight-start.sh --logs      # follow logs of a --detach'd container
 ```
 
 This repo uses a **patched fork** of `floodlight-webui`, not the original — the original repo's port-statistics, hosts, and topology pages don't work against Floodlight 1.2's REST API (field-naming mismatches). If you fork/modify this setup further, see `docker/floodlight-webui/Dockerfile` for which fork/branch it builds from.
@@ -92,16 +97,16 @@ This repo uses a **patched fork** of `floodlight-webui`, not the original — th
 ## Running Ryu
 
 ```bash
-./start-ryu.sh
+./ryu-start.sh
 ```
 
 Runs `ryu.app.simple_switch_13` by default, attached (same behavior as Floodlight above — `Ctrl+C` stops it). Ryu's source lives at `vendor/ryu/` and is bind-mounted into the container, so **edits there take effect immediately on the next run** — no rebuild needed for Python changes to the framework itself or to any app under `vendor/ryu`.
 
 ```bash
-./start-ryu.sh --app ryu.app.simple_switch_stp_13   # run a different app
-./start-ryu.sh --gui                                # simple_switch_13 + GUI topology viewer
-./start-ryu.sh --gui --app <module.path>            # GUI + a specific app
-./start-ryu.sh --version                            # sanity-check the image
+./ryu-start.sh --app ryu.app.simple_switch_stp_13   # run a different app
+./ryu-start.sh --gui                                # simple_switch_13 + GUI topology viewer
+./ryu-start.sh --gui --app <module.path>            # GUI + a specific app
+./ryu-start.sh --version                            # sanity-check the image
 ```
 
 With `--gui`, open http://127.0.0.1:8080/ once it's running.
@@ -113,7 +118,7 @@ sudo mn --topo tree,3 --controller=remote,ip=127.0.0.1,port=6653 --switch ovs,pr
 
 ## ⚠️ Port collisions between Floodlight and Ryu
 
-Both setups claim host port **8080** (web UI / GUI) and overlapping OpenFlow ports. **Only run one controller at a time.** If starting one fails with a "port already in use" or "address already allocated" error, stop the other first (`Ctrl+C` if it's running attached, or `./start-floodlight.sh --stop` if it was started with `--detach`).
+Both setups claim host port **8080** (web UI / GUI) and overlapping OpenFlow ports. **Only run one controller at a time.** If starting one fails with a "port already in use" or "address already allocated" error, stop the other first (`Ctrl+C` if it's running attached, or `./floodlight-start.sh --stop` if it was started with `--detach`).
 
 ## Troubleshooting
 
@@ -142,6 +147,6 @@ Both Floodlight and Ryu are pinned to specific, tested versions rather than trac
 
 - Floodlight: fork of `floodlight/floodlight`, tag `v1.2`
 - Floodlight webui: fork of `floodlight/floodlight-webui`, patched for v1.2's REST API field names
-- Ryu: vendored source at `vendor/ryu/`, based on tag `v4.34`
+- Ryu: vendored source at `ryu/`, based on tag `v4.34`
 
-If you need to update any of these, do it deliberately and re-test the full `start-*.sh` flow — small REST API or dependency changes between versions have caused real breakage in this setup before (see the webui note above).
+If you need to update any of these, do it deliberately and re-test the full `*-start.sh` flow — small REST API or dependency changes between versions have caused real breakage in this setup before (see the webui note above).
