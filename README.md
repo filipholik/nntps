@@ -165,10 +165,10 @@ Remove the program when finished using its `<id>` from `bpfman list`:
 sudo bpfman unload <id>
 ```
 
-## eBPF filter userspace dashboard GUI 
+## eBPF dashboard examples 
 ![Devices tab](ebpf/filter/img/devices.png)
 ![Graphs tab](ebpf/filter/img/graphs.png)
-
+![Live traffic map](ebpf/traffic/img/traffic.png)
 
 ## ⚠️ Port collisions between Floodlight and Ryu
 
