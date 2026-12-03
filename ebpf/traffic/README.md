@@ -33,6 +33,9 @@ Check the attachments yourself: `sudo bpftool net show`, `sudo bpftool map dump 
 - IPv6 (e.g. ICMPv6 router solicitations) counts as "other", so "ICMP" means IPv4 ping.
 - The program is loaded once and shared by all ports, so there is a single map and the server needs only one `bpftool` call per sample.
 
+## Server GUI
+![Live traffic map](img/traffic.png)
+
 ## If something fails
 - `bpftool prog load` cannot pin: `sudo mount -t bpf bpf /sys/fs/bpf`
 - The page shows "topology.json not found": start `start_topo.py` first.
