@@ -28,7 +28,8 @@ nntps/
 ├── ebpf/                      # eBPF XDP examples with its own readme files
 │   ├── counter/               # Counts packets and bytes received on an interface and shows as webserver app
 │   ├── drop/                  # Simple XDP drop program 
-│   ├── filter/                # Traffic filtering via a webserver dashboard 
+│   ├── filter/                # Traffic filtering via a webserver dashboard
+│   ├── traffic/               # Visualization of network traffic in a tree topology  
 ├── mininet/                   # Custom topology scripts and Mininet examples from the official repo       
 ├── ryu/                       # Ryu 4.34 source, editable directly         
 ├── floodlight-start.sh
